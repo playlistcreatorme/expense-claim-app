@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Claim System | 費用申請系統</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── CSS Variables ── */
+:root {
+  --sp-blue: #0f6cbd;
+  --sp-blue-dark: #0d5ca8;
+  --sp-blue-light: #cfe4f9;
+  --sp-blue-bg: #f0f6fc;
+  --accent: #0f6cbd;
+  --success: #107c10;
+  --success-bg: #dff6dd;
+  --warning: #8a6c00;
+  --warning-bg: #fff4ce;
+  --danger: #a4262c;
+  --danger-bg: #fde7e9;
+  --pending2: #7719aa;
+  --pending2-bg: #f4e9fb;
+  --pending3: #986f0b;
+  --pending3-bg: #fff4ce;
+  --neutral: #616161;
+  --border: #e1dfdd;
+  --border-light: #f3f2f1;
+  --surface: #ffffff;
+  --surface2: #f8f8f8;
+  --surface3: #f3f2f1;
+  --text-primary: #201f1e;
+  --text-secondary: #605e5c;
+  --text-muted: #a19f9d;
+  --sidebar-w: 220px;
+  --header-h: 52px;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow: 0 1.6px 3.6px rgba(0,0,0,.13), 0 .3px .9px rgba(0,0,0,.11);
+  --shadow-lg: 0 4.8px 14.4px rgba(0,0,0,.18), 0 .9px 2.7px rgba(0,0,0,.10);
+  --font: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'DM Mono', 'Cascadia Code', monospace;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); font-size: 14px; color: var(--text-primary); background: var(--surface3); min-height: 100vh; }
+button { font-family: var(--font); cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: var(--font); font-size: 14px; }
+a { color: var(--sp-blue); text-decoration: none; }
+
+/* ── Login Screen ── */
+#login-screen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; background: linear-gradient(135deg, #0f6cbd 0%, #0d3a6e 100%);
+}
+.login-card {
+  background: white; border-radius: var(--radius-lg); padding: 40px;
+  width: 380px; box-shadow: var(--shadow-lg);
+}
+.login-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+.login-logo-icon {
+  width: 36px; height: 36px; background: var(--sp-blue); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+}
+.login-logo-icon svg { fill: white; }
+.login-title { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.login-subtitle { font-size: 11px; color: var(--text-muted); }
+.login-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.login-card p { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
+.login-field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.login-field input {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--radius); font-size: 14px; outline: none;
+  transition: border-color .15s;
+}
+.login-field input:focus { border-color: var(--sp-blue); box-shadow: 0 0 0 2px var(--sp-blue-light); }
+.login-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.btn-login {
+  width: 100%; margin-top: 20px; padding: 10px;
+  background: var(--sp-blue); color: white; font-size: 14px; font-weight: 500;
+  border-radius: var(--radius); transition: background .15s;
+}
+.btn-login:hover { background: var(--sp-blue-dark); }
+.login-error { color: var(--danger); font-size: 12px; margin-top: 8px; display: none; }
+
+/* ── App Shell ── */
+#app { display: none; height: 100vh; flex-direction: column; }
+
+/* Top bar */
+.topbar {
+  height: var(--header-h); background: var(--sp-blue); color: white;
+  display: flex; align-items: center; padding: 0 16px; gap: 12px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  box-shadow: 0 2px 4px rgba(0,0,0,.2);
+}
+.topbar-logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+.topbar-logo-icon {
+  width: 28px; height: 28px; background: rgba(255,255,255,.2); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.topbar-subtitle { font-size: 10px; color: rgba(255,255,255,.7); margin-left: 2px; display: block; }
+.topbar-spacer { flex: 1; }
+.topbar-user {
+  display: flex; align-items: center; gap: 8px; font-size: 13px;
+  cursor: pointer; padding: 4px 8px; border-radius: var(--radius);
+  transition: background .15s;
+}
+.topbar-user:hover { background: rgba(255,255,255,.15); }
+.topbar-avatar {
+  width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.3);
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+}
+.topbar-logout {
+  font-size: 12px; color: rgba(255,255,255,.8); padding: 4px 10px;
+  border: 1px solid rgba(255,255,255,.3); border-radius: var(--radius);
+  transition: all .15s;
+}
+.topbar-logout:hover { background: rgba(255,255,255,.15); color: white; }
+
+/* Layout */
+.app-body { display: flex; padding-top: var(--header-h); height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; position: fixed; top: var(--header-h);
+  bottom: 0; left: 0; overflow-y: auto; z-index: 50;
+}
+.sidebar-section { padding: 16px 0 8px; }
+.sidebar-label {
+  font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: .6px; padding: 0 16px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 16px;
+  font-size: 13.5px; color: var(--text-secondary); cursor: pointer;
+  border-left: 3px solid transparent; transition: all .12s;
+}
+.nav-item:hover { background: var(--sp-blue-bg); color: var(--sp-blue); }
+.nav-item.active { background: var(--sp-blue-bg); color: var(--sp-blue); border-left-color: var(--sp-blue); font-weight: 500; }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--danger); color: white;
+  font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px;
+}
+
+/* Main content */
+.main { margin-left: var(--sidebar-w); flex: 1; padding: 24px; overflow-y: auto; }
+
+/* ── Page Header ── */
+.page-header { margin-bottom: 20px; }
+.page-title { font-size: 20px; font-weight: 600; color: var(--text-primary); }
+.page-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: .4px; margin-bottom: 16px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ── Form Styles ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.form-full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.field label .zh { font-size: 10px; color: var(--text-muted); margin-left: 4px; }
+.field input, .field select, .field textarea {
+  padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13.5px; color: var(--text-primary); background: white; outline: none;
+  transition: border-color .15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--sp-blue); box-shadow: 0 0 0 2px var(--sp-blue-light);
+}
+.field input[readonly], .field input:disabled {
+  background: var(--surface3); color: var(--text-secondary); cursor: default;
+}
+.field textarea { resize: vertical; min-height: 60px; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px;
+  font-size: 13.5px; font-weight: 500; border-radius: var(--radius);
+  transition: all .15s; cursor: pointer;
+}
+.btn-primary { background: var(--sp-blue); color: white; }
+.btn-primary:hover { background: var(--sp-blue-dark); }
+.btn-secondary { background: white; color: var(--sp-blue); border: 1px solid var(--sp-blue); }
+.btn-secondary:hover { background: var(--sp-blue-bg); }
+.btn-danger { background: white; color: var(--danger); border: 1px solid var(--danger); }
+.btn-danger:hover { background: var(--danger-bg); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #0a5a0a; }
+.btn-ghost { color: var(--text-secondary); border: 1px solid var(--border); background: white; }
+.btn-ghost:hover { background: var(--surface3); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-icon { padding: 6px; border-radius: var(--radius); }
+
+.action-bar { display: flex; gap: 8px; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-light); }
+
+/* ── Status Badges ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border-radius: 12px; font-size: 11px; font-weight: 500; white-space: nowrap;
+}
+.badge::before { content: '●'; font-size: 8px; }
+.badge-draft { background: var(--surface3); color: var(--neutral); }
+.badge-pending1 { background: var(--sp-blue-bg); color: var(--sp-blue); }
+.badge-pending2 { background: var(--pending2-bg); color: var(--pending2); }
+.badge-pending3 { background: var(--pending3-bg); color: var(--pending3); }
+.badge-approved { background: var(--success-bg); color: var(--success); }
+.badge-rejected { background: var(--danger-bg); color: var(--danger); }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 600;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px;
+  border-bottom: 2px solid var(--border); background: var(--surface2); white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border-light); transition: background .1s; }
+tbody tr:hover { background: var(--sp-blue-bg); }
+tbody td { padding: 10px 12px; color: var(--text-primary); vertical-align: middle; }
+.td-mono { font-family: var(--mono); font-size: 12px; color: var(--text-secondary); }
+.td-amount { font-family: var(--mono); font-weight: 500; text-align: right; }
+
+/* ── FX Rate Section ── */
+.fx-table { width: 100%; border-collapse: collapse; }
+.fx-table th { padding: 6px 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--border); }
+.fx-table td { padding: 6px 10px; }
+.fx-table input { padding: 5px 8px; border: 1px solid var(--border); border-radius: var(--radius); width: 100%; font-size: 13px; }
+.fx-table input:focus { border-color: var(--sp-blue); outline: none; }
+.btn-add-row {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px; margin-top: 8px;
+  font-size: 12px; color: var(--sp-blue); border: 1px dashed var(--sp-blue);
+  border-radius: var(--radius); background: none; cursor: pointer; transition: all .15s;
+}
+.btn-add-row:hover { background: var(--sp-blue-bg); }
+.btn-remove { color: var(--text-muted); font-size: 16px; padding: 2px 6px; border-radius: var(--radius); }
+.btn-remove:hover { color: var(--danger); background: var(--danger-bg); }
+
+/* ── Expense Lines ── */
+.lines-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.lines-table th { padding: 6px 8px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+.lines-table td { padding: 5px 6px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+.lines-table input, .lines-table select {
+  padding: 5px 6px; border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 12.5px; width: 100%; background: white;
+}
+.lines-table input:focus, .lines-table select:focus { border-color: var(--sp-blue); outline: none; }
+.lines-total-row td { font-weight: 600; background: var(--surface2); padding: 8px 8px; }
+
+/* ── Stats Cards ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow);
+}
+.stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+.stat-value { font-size: 28px; font-weight: 600; color: var(--text-primary); font-family: var(--mono); }
+.stat-sub { font-size: 11px; color: var(--text-secondary); }
+.stat-card.blue { border-top: 3px solid var(--sp-blue); }
+.stat-card.green { border-top: 3px solid var(--success); }
+.stat-card.orange { border-top: 3px solid #d83b01; }
+.stat-card.purple { border-top: 3px solid var(--pending2); }
+
+/* ── Approval Card ── */
+.approval-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); transition: box-shadow .15s;
+}
+.approval-card:hover { box-shadow: var(--shadow-lg); }
+.approval-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.approval-card-id { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+.approval-card-name { font-size: 15px; font-weight: 600; margin-top: 2px; }
+.approval-card-purpose { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.approval-card-meta { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; }
+.approval-card-amount { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.approval-card-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ── Comment Modal ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: var(--radius-lg); padding: 24px; width: 440px;
+  box-shadow: var(--shadow-lg);
+}
+.modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.modal p { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; }
+.modal textarea {
+  width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13px; resize: vertical; min-height: 80px; outline: none;
+}
+.modal textarea:focus { border-color: var(--sp-blue); box-shadow: 0 0 0 2px var(--sp-blue-light); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+
+/* ── Claim Detail Panel ── */
+.detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.detail-section { margin-bottom: 20px; }
+.detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.detail-field { }
+.detail-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; font-weight: 600; }
+.detail-value { font-size: 13.5px; color: var(--text-primary); margin-top: 2px; }
+.comment-box {
+  background: var(--danger-bg); border: 1px solid #f3b9bc; border-radius: var(--radius);
+  padding: 12px 14px; margin-top: 12px;
+}
+.comment-box .comment-label { font-size: 11px; font-weight: 600; color: var(--danger); text-transform: uppercase; letter-spacing: .4px; }
+.comment-box .comment-text { font-size: 13px; color: var(--text-primary); margin-top: 4px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; background: var(--text-primary); color: white;
+  padding: 10px 16px; border-radius: var(--radius-lg); font-size: 13px;
+  box-shadow: var(--shadow-lg); z-index: 300; transform: translateY(80px); opacity: 0;
+  transition: all .25s; max-width: 320px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+
+/* ── Empty State ── */
+.empty-state {
+  text-align: center; padding: 48px 24px; color: var(--text-muted);
+}
+.empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state h3 { font-size: 15px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
+.empty-state p { font-size: 12px; }
+
+/* ── Approver chain ── */
+.approver-chain { display: flex; align-items: center; gap: 0; margin-top: 12px; }
+.approver-node {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-width: 100px;
+}
+.approver-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--sp-blue-light);
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+  font-weight: 600; color: var(--sp-blue); border: 2px solid var(--sp-blue-light);
+}
+.approver-avatar.active { border-color: var(--sp-blue); background: var(--sp-blue); color: white; }
+.approver-avatar.done { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+.approver-name { font-size: 11px; color: var(--text-secondary); text-align: center; }
+.approver-role { font-size: 10px; color: var(--text-muted); }
+.approver-arrow { color: var(--border); font-size: 18px; margin: 0 4px; padding-bottom: 16px; }
+
+/* ── Loading ── */
+.loading { display: flex; align-items: center; justify-content: center; padding: 40px; gap: 10px; color: var(--text-muted); font-size: 13px; }
+.spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--sp-blue); border-radius: 50%; animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Tabs ── */
+.tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px; gap: 0; }
+.tab {
+  padding: 10px 18px; font-size: 13.5px; font-weight: 500; color: var(--text-secondary);
+  cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s;
+  margin-bottom: -1px;
+}
+.tab:hover { color: var(--sp-blue); }
+.tab.active { color: var(--sp-blue); border-bottom-color: var(--sp-blue); }
+
+/* ── Filter bar ── */
+.filter-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-bar select, .filter-bar input {
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13px; background: white; color: var(--text-primary);
+}
+.filter-bar select:focus, .filter-bar input:focus { border-color: var(--sp-blue); outline: none; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-grid-3 { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      </div>
+      <div>
+        <div class="login-title">Expense Claim System</div>
+        <div class="login-subtitle">費用申請系統</div>
+      </div>
+    </div>
+    <h2>Sign in <span style="font-size:14px;font-weight:400;color:var(--text-muted)">/ 登入</span></h2>
+    <p>Enter your Windows AD username to continue<br><span style="font-size:11px;color:var(--text-muted)">輸入您的 Windows AD 帳號以繼續</span></p>
+    <div class="login-field" id="siteurl-field">
+      <label>SharePoint Site URL <span style="color:var(--text-muted);font-size:10px">網站位址</span></label>
+      <input type="url" id="siteurl-input" placeholder="https://company.sharepoint.com/sites/Reimbursement" autocomplete="off" />
+      <div class="login-hint">Your SharePoint site URL — saved locally, never sent anywhere else · 您的 SharePoint 網站網址，僅儲存於本機</div>
+    </div>
+    <div class="login-field">
+      <label>Windows AD Username <span style="color:var(--text-muted);font-size:10px">帳號</span></label>
+      <input type="text" id="login-input" placeholder="e.g. chuang" autocomplete="off" />
+      <div class="login-hint">Your network login name (without @domain) · 您的網路登入名稱（不含 @domain）</div>
+    </div>
+    <div class="login-error" id="login-error">❌ User not found. Please check your Windows AD username. · 找不到使用者，請確認帳號。</div>
+    <button class="btn-login" onclick="handleLogin()">Sign In · 登入</button>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon">📋</div>
+      <div>
+        <span>Expense Claim</span>
+        <span class="topbar-subtitle">費用申請系統</span>
+      </div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <div class="topbar-avatar" id="topbar-avatar">-</div>
+      <div>
+        <div style="font-size:13px;font-weight:500" id="topbar-name">-</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.65)" id="topbar-dept">-</div>
+      </div>
+    </div>
+    <button class="topbar-logout" onclick="handleLogout()">Sign out · 登出</button>
+  </div>
+
+  <!-- Body -->
+  <div class="app-body">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar"></nav>
+
+    <!-- Main -->
+    <main class="main" id="main-content">
+      <div class="loading"><div class="spinner"></div> Loading… · 載入中…</div>
+    </main>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="reject-modal">
+  <div class="modal">
+    <h3>Reject Claim · <span style="font-size:13px;font-weight:400;color:var(--text-muted)">退回申請</span></h3>
+    <p>Please provide a reason for rejection. The applicant will see this comment.<br><span style="font-size:11px">請輸入退回原因，申請人將會看到此說明。</span></p>
+    <textarea id="reject-comment" placeholder="Enter rejection reason… · 輸入退回原因…"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeRejectModal()">Cancel · 取消</button>
+      <button class="btn btn-danger" onclick="confirmReject()">Reject · 退回</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIG — siteUrl is entered by the user at first login
+// and saved in localStorage. Nothing sensitive in source code.
+// ═══════════════════════════════════════════════════
+const CONFIG = {
+  get siteUrl() {
+    return (localStorage.getItem('expenseApp_siteUrl') || '').replace(/\/$/, '');
+  },
+  lists: {
+    coa: 'ExpenseClaimCOA',
+    header: 'ExpenseHeader',
+    lines: 'ExpenseLines',
+    fx: 'ExchangeRate'
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// SHAREPOINT REST API HELPERS
+// ═══════════════════════════════════════════════════
+async function spRequest(url, method = 'GET', body = null) {
+  const headers = {
+    'Accept': 'application/json;odata=nometadata',
+    'Content-Type': 'application/json;odata=nometadata',
+  };
+  // For write operations we need the request digest (form digest)
+  if (method !== 'GET') {
+    try {
+      const digestRes = await fetch(`${CONFIG.siteUrl}/_api/contextinfo`, {
+        method: 'POST', headers: { 'Accept': 'application/json;odata=nometadata', 'Content-Type': 'application/json' }, credentials: 'include'
+      });
+      const digestData = await digestRes.json();
+      headers['X-RequestDigest'] = digestData.FormDigestValue;
+    } catch(e) { console.warn('Could not get digest', e); }
+    if (method === 'PATCH' || method === 'DELETE') {
+      headers['IF-MATCH'] = '*';
+      headers['X-HTTP-Method'] = method === 'DELETE' ? 'DELETE' : 'MERGE';
+    }
+  }
+  const opts = { method: method === 'PATCH' ? 'POST' : method, headers, credentials: 'include' };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  if (!res.ok) { const err = await res.text(); throw new Error(`SP API error ${res.status}: ${err}`); }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+async function getListItems(listName, filter = '', select = '', orderby = '') {
+  let url = `${CONFIG.siteUrl}/_api/web/lists/getbytitle('${listName}')/items?$top=500`;
+  if (filter) url += `&$filter=${encodeURIComponent(filter)}`;
+  if (select) url += `&$select=${encodeURIComponent(select)}`;
+  if (orderby) url += `&$orderby=${encodeURIComponent(orderby)}`;
+  const data = await spRequest(url);
+  return data.value || [];
+}
+
+async function createListItem(listName, item) {
+  const url = `${CONFIG.siteUrl}/_api/web/lists/getbytitle('${listName}')/items`;
+  return spRequest(url, 'POST', item);
+}
+
+async function updateListItem(listName, itemId, item) {
+  const url = `${CONFIG.siteUrl}/_api/web/lists/getbytitle('${listName}')/items(${itemId})`;
+  return spRequest(url, 'PATCH', item);
+}
+
+async function getListItemByField(listName, field, value) {
+  const items = await getListItems(listName, `${field} eq '${value}'`);
+  return items[0] || null;
+}
+
+// ═══════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════
+let currentUser = null;   // COA record for logged-in user
+let currentView = 'dashboard';
+let rejectTargetId = null;
+let rejectTargetSpId = null;
+let editingClaim = null;
+
+// ═══════════════════════════════════════════════════
+// LOGIN / AUTH
+// ═══════════════════════════════════════════════════
+async function handleLogin() {
+  const input = document.getElementById('login-input').value.trim().toLowerCase();
+  if (!input) return;
+
+  // Save site URL from field (only if visible i.e. first login)
+  const siteUrlField = document.getElementById('siteurl-input');
+  if (siteUrlField && siteUrlField.value.trim()) {
+    localStorage.setItem('expenseApp_siteUrl', siteUrlField.value.trim().replace(/\/$/, ''));
+  }
+
+  // Validate we have a site URL before attempting login
+  if (!CONFIG.siteUrl) {
+    document.getElementById('login-error').textContent = '⚠️ Please enter your SharePoint site URL first · 請先輸入 SharePoint 網站網址';
+    document.getElementById('login-error').style.display = 'block';
+    return;
+  }
+
+  showLoginLoading(true);
+  try {
+    const user = await getListItemByField(CONFIG.lists.coa, 'WindowsAD', input);
+    if (!user) {
+      document.getElementById('login-error').textContent = '❌ User not found. Please check your Windows AD username. · 找不到使用者，請確認帳號。';
+      document.getElementById('login-error').style.display = 'block';
+      showLoginLoading(false);
+      return;
+    }
+    currentUser = user;
+    localStorage.setItem('expenseApp_windowsAD', input);
+    document.getElementById('login-error').style.display = 'none';
+    bootApp();
+  } catch(e) {
+    // DEMO MODE — use mock data if SharePoint not connected
+    console.warn('SharePoint not reachable, entering demo mode:', e);
+    const mock = MOCK_COA.find(u => u.WindowsAD === input);
+    if (!mock) {
+      document.getElementById('login-error').textContent = '❌ User not found. Please check your Windows AD username. · 找不到使用者，請確認帳號。';
+      document.getElementById('login-error').style.display = 'block';
+      showLoginLoading(false);
+      return;
+    }
+    currentUser = mock;
+    localStorage.setItem('expenseApp_windowsAD', input);
+    bootApp();
+  }
+  showLoginLoading(false);
+}
+
+function showLoginLoading(on) {
+  document.querySelector('.btn-login').textContent = on ? 'Signing in… · 登入中…' : 'Sign In · 登入';
+  document.querySelector('.btn-login').disabled = on;
+}
+
+function handleLogout() {
+  localStorage.removeItem('expenseApp_windowsAD');
+  // Note: we keep expenseApp_siteUrl so user doesn't have to re-enter it next time
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-input').value = '';
+  // Hide site URL field since it's already saved
+  prefillLoginScreen();
+}
+
+async function checkSavedLogin() {
+  prefillLoginScreen();
+  const saved = localStorage.getItem('expenseApp_windowsAD');
+  if (!saved) return;
+  document.getElementById('login-input').value = saved;
+  await handleLogin();
+}
+
+function prefillLoginScreen() {
+  const savedUrl = localStorage.getItem('expenseApp_siteUrl');
+  const siteUrlField = document.getElementById('siteurl-field');
+  const siteUrlInput = document.getElementById('siteurl-input');
+  if (savedUrl) {
+    // URL already saved — show it greyed out with a reset link, hide the input
+    siteUrlField.innerHTML = `
+      <label>SharePoint Site URL <span style="color:var(--text-muted);font-size:10px">網站位址</span></label>
+      <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;color:var(--text-muted)">
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${savedUrl}</span>
+        <button onclick="resetSiteUrl()" style="font-size:11px;color:var(--sp-blue);cursor:pointer;white-space:nowrap;background:none;border:none;padding:0">Change · 變更</button>
+      </div>
+    `;
+  } else {
+    // First time — show the URL input
+    siteUrlField.innerHTML = `
+      <label>SharePoint Site URL <span style="color:var(--text-muted);font-size:10px">網站位址</span></label>
+      <input type="url" id="siteurl-input" placeholder="https://company.sharepoint.com/sites/Reimbursement" autocomplete="off" />
+      <div class="login-hint">Your SharePoint site URL — saved locally, never sent anywhere else · 僅儲存於本機</div>
+    `;
+  }
+}
+
+function resetSiteUrl() {
+  localStorage.removeItem('expenseApp_siteUrl');
+  prefillLoginScreen();
+}
+
+function bootApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  // Topbar
+  document.getElementById('topbar-avatar').textContent = currentUser.Applicant?.charAt(0) || '?';
+  document.getElementById('topbar-name').textContent = `${currentUser.Applicant} (${currentUser.WindowsAD})`;
+  document.getElementById('topbar-dept').textContent = `${currentUser.Dept} · ${currentUser.Company}`;
+  // Build sidebar
+  renderSidebar();
+  navigateTo('dashboard');
+}
+
+// ═══════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════
+function renderSidebar() {
+  const isAdmin = currentUser.Dept === 'Finance' || currentUser.Dept === 'HR' || currentUser.WindowsAD === 'admin';
+  const html = `
+    <div class="sidebar-section">
+      <div class="sidebar-label">My Work · 我的工作</div>
+      <div class="nav-item" data-view="dashboard" onclick="navigateTo('dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard · 主頁
+      </div>
+      <div class="nav-item" data-view="new-claim" onclick="navigateTo('new-claim')">
+        <span class="nav-icon">➕</span> New Claim · 新申請
+      </div>
+      <div class="nav-item" data-view="my-claims" onclick="navigateTo('my-claims')">
+        <span class="nav-icon">📄</span> My Claims · 我的申請
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Approvals · 審核</div>
+      <div class="nav-item" data-view="approvals" onclick="navigateTo('approvals')">
+        <span class="nav-icon">✅</span> Pending Approvals · 待審核
+        <span class="nav-badge" id="approval-badge" style="display:none">0</span>
+      </div>
+    </div>
+    ${isAdmin ? `
+    <div class="sidebar-section">
+      <div class="sidebar-label">Admin · 管理</div>
+      <div class="nav-item" data-view="admin" onclick="navigateTo('admin')">
+        <span class="nav-icon">⚙️</span> Admin Overview · 總覽
+      </div>
+    </div>` : ''}
+  `;
+  document.getElementById('sidebar').innerHTML = html;
+  updateApprovalBadge();
+}
+
+async function updateApprovalBadge() {
+  try {
+    const pending = await getPendingForMe();
+    const badge = document.getElementById('approval-badge');
+    if (badge) {
+      badge.textContent = pending.length;
+      badge.style.display = pending.length > 0 ? 'inline-flex' : 'none';
+    }
+  } catch(e) { /* demo mode */ }
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function navigateTo(view, data = null) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.view === view);
+  });
+  const main = document.getElementById('main-content');
+  switch(view) {
+    case 'dashboard': renderDashboard(); break;
+    case 'new-claim': renderClaimForm(null); break;
+    case 'my-claims': renderMyClaims(); break;
+    case 'approvals': renderApprovals(); break;
+    case 'admin': renderAdmin(); break;
+    case 'edit-claim': renderClaimForm(data); break;
+    case 'view-claim': renderClaimDetail(data); break;
+    default: main.innerHTML = '<div class="loading">Not found</div>';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+async function renderDashboard() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '<div class="loading"><div class="spinner"></div> Loading… · 載入中…</div>';
+  let claims = [];
+  try { claims = await getListItems(CONFIG.lists.header, `EmployeeID eq '${currentUser.EmployeeID}'`); }
+  catch(e) { claims = MOCK_HEADERS.filter(h => h.EmployeeID === currentUser.EmployeeID); }
+  const total = claims.length;
+  const approved = claims.filter(c => c.Status === 'Approved').length;
+  const pending = claims.filter(c => c.Status?.startsWith('Pending')).length;
+  const draft = claims.filter(c => c.Status === 'Draft').length;
+  const recent = [...claims].sort((a,b) => new Date(b.ClaimDate||b.Created) - new Date(a.ClaimDate||a.Created)).slice(0,5);
+  main.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Dashboard · 主頁</div>
+      <div class="page-subtitle">Welcome back, ${currentUser.Applicant} · 歡迎回來</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card blue">
+        <div class="stat-label">Total Claims · 申請總數</div>
+        <div class="stat-value">${total}</div>
+        <div class="stat-sub">All time · 歷史總計</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Approved · 已核准</div>
+        <div class="stat-value">${approved}</div>
+        <div class="stat-sub">Fully approved · 完全核准</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-label">Pending · 待核准</div>
+        <div class="stat-value">${pending}</div>
+        <div class="stat-sub">Awaiting approval · 審核中</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Draft · 草稿</div>
+        <div class="stat-value">${draft}</div>
+        <div class="stat-sub">Not submitted · 未提交</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Recent Claims · 最近申請</div>
+      ${recent.length === 0 ? `
+        <div class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <h3>No claims yet · 尚無申請</h3>
+          <p>Click "New Claim" to submit your first expense claim · 點擊「新申請」提交您的第一筆費用</p>
+        </div>` : `
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Claim ID · 申請編號</th>
+            <th>Purpose · 事由</th>
+            <th>Date · 日期</th>
+            <th>Total · 金額</th>
+            <th>Status · 狀態</th>
+            <th></th>
+          </tr></thead>
+          <tbody>
+            ${recent.map(c => `
+              <tr>
+                <td class="td-mono">${c.Title || c.ClaimID || '-'}</td>
+                <td>${c.Purpose || '-'}</td>
+                <td>${formatDate(c.ClaimDate || c.Created)}</td>
+                <td class="td-amount">${c.LCY || 'TWD'} ${Number(c.Total||0).toLocaleString()}</td>
+                <td>${statusBadge(c.Status)}</td>
+                <td><button class="btn btn-ghost btn-sm" onclick="navigateTo('view-claim', ${JSON.stringify(c).replace(/"/g,'&quot;')})">View · 查看</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`}
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" onclick="navigateTo('new-claim')">➕ New Claim · 新申請</button>
+        <button class="btn btn-ghost" style="margin-left:8px" onclick="navigateTo('my-claims')">View All · 查看全部</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">👤 My Approver Chain · 我的審核鏈</div>
+      <div class="approver-chain">
+        ${approverChainHTML()}
+      </div>
+    </div>
+  `;
+}
+
+function approverChainHTML() {
+  const u = currentUser;
+  return `
+    <div class="approver-node">
+      <div class="approver-avatar" style="background:var(--sp-blue);color:white">${u.Applicant?.charAt(0)||'?'}</div>
+      <div class="approver-name">${u.Applicant}</div>
+      <div class="approver-role">Applicant · 申請人</div>
+    </div>
+    <div class="approver-arrow">→</div>
+    <div class="approver-node">
+      <div class="approver-avatar">${u.L1ApproverName?.charAt(0)||'?'}</div>
+      <div class="approver-name">${u.L1ApproverName||'-'}</div>
+      <div class="approver-role">L1 · 直屬主管 ${u.L1Limit>0?'(≤'+Number(u.L1Limit).toLocaleString()+')':'(No limit)'}</div>
+    </div>
+    <div class="approver-arrow">→</div>
+    <div class="approver-node">
+      <div class="approver-avatar">${u.L2ApproverName?.charAt(0)||'?'}</div>
+      <div class="approver-name">${u.L2ApproverName||'-'}</div>
+      <div class="approver-role">L2 · 高階主管 (≤${Number(u.L2Limit||0).toLocaleString()})</div>
+    </div>
+    <div class="approver-arrow">→</div>
+    <div class="approver-node">
+      <div class="approver-avatar">${u.L3ApproverName?.charAt(0)||'?'}</div>
+      <div class="approver-name">${u.L3ApproverName||'-'}</div>
+      <div class="approver-role">L3 · 最終核准 (≤${Number(u.L3Limit||0).toLocaleString()})</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════
+// NEW / EDIT CLAIM FORM
+// ═══════════════════════════════════════════════════
+let fxRates = [{ currency: '', rate: '', id: Date.now() }];
+let expenseLines = [newLine()];
+
+function newLine(id) {
+  return { id: id || Date.now(), expenseType: '', expenseDate: '', description: '', payment: 'Cash', currency: '', txAmount: '', lcyAmount: '' };
+}
+
+function renderClaimForm(existing) {
+  editingClaim = existing;
+  if (!existing) {
+    fxRates = [{ currency: currentUser.LCY || 'TWD', rate: '1.00', id: 1 }, { currency: '', rate: '', id: 2 }];
+    expenseLines = [newLine()];
+  } else {
+    // Load existing FX & lines from stored data
+    fxRates = existing._fx || [{ currency: currentUser.LCY || 'TWD', rate: '1.00', id: 1 }];
+    expenseLines = existing._lines || [newLine()];
+  }
+  const u = currentUser;
+  const isEdit = !!existing && existing.Status === 'Draft';
+  const isResubmit = !!existing && existing.Status === 'Rejected';
+  const readonly = existing && !isEdit && !isResubmit;
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="page-header">
+      <div class="page-title">${existing ? (isResubmit ? '🔄 Resubmit Claim · 重新提交' : '📋 View Claim · 查看申請') : '➕ New Expense Claim · 新費用申請'}</div>
+      <div class="page-subtitle">${existing ? `Claim ID: ${existing.Title||existing.ClaimID||'—'}` : 'Fill in the form below · 請填寫以下表單'}</div>
+    </div>
+
+    <!-- Claim Info -->
+    <div class="card">
+      <div class="card-title">📝 Claim Information · 申請資訊</div>
+      <div class="form-grid">
+        <div class="field"><label>Employee ID · <span class="zh">員工編號</span></label><input type="text" value="${u.EmployeeID||''}" readonly /></div>
+        <div class="field"><label>Applicant · <span class="zh">申請人</span></label><input type="text" value="${u.Applicant||''}" readonly /></div>
+        <div class="field"><label>Company · <span class="zh">公司</span></label><input type="text" value="${u.Company||''}" readonly /></div>
+        <div class="field"><label>Department · <span class="zh">部門</span></label><input type="text" value="${u.Dept||''}" readonly /></div>
+        <div class="field"><label>Local Currency · <span class="zh">本地幣別</span></label><input type="text" value="${u.LCY||'TWD'}" readonly /></div>
+        <div class="field"><label>Claim Date · <span class="zh">申請日期</span></label><input type="date" id="f-claimdate" value="${existing?.ClaimDate?.split('T')[0] || today()}" ${readonly?'readonly':''} /></div>
+        <div class="field form-full"><label>Purpose · <span class="zh">申請事由</span></label><input type="text" id="f-purpose" placeholder="e.g. Business trip to Hong Kong · 香港出差" value="${existing?.Purpose||''}" ${readonly?'readonly':''} /></div>
+        <div class="field"><label>Period · <span class="zh">出差期間</span></label><input type="text" id="f-period" placeholder="e.g. 2025/8/1~8/4" value="${existing?.Period||''}" ${readonly?'readonly':''} /></div>
+        <div class="field"><label>Attachment · <span class="zh">附件</span></label><input type="text" id="f-attachment" placeholder="File name or URL" value="${existing?.Attachment||''}" ${readonly?'readonly':''} /></div>
+      </div>
+    </div>
+
+    <!-- Approver Chain -->
+    <div class="card">
+      <div class="card-title">👤 Approver Chain · 審核鏈</div>
+      <div class="approver-chain">${approverChainHTML()}</div>
+      <div style="margin-top:12px;" class="form-grid">
+        <div class="field"><label>L1 Approver · <span class="zh">一級主管</span></label><input value="${u.L1ApproverName||''}" readonly /></div>
+        <div class="field"><label>L2 Approver · <span class="zh">二級主管</span></label><input value="${u.L2ApproverName||''}" readonly /></div>
+        <div class="field"><label>L3 Approver · <span class="zh">三級主管</span></label><input value="${u.L3ApproverName||''}" readonly /></div>
+      </div>
+    </div>
+
+    <!-- FX Rates -->
+    <div class="card" id="fx-card">
+      <div class="card-title">💱 Exchange Rates · 匯率 <span style="font-size:11px;font-weight:400;color:var(--text-muted)">(Enter your bank rate · 請輸入銀行換匯匯率)</span></div>
+      <table class="fx-table">
+        <thead><tr>
+          <th>Foreign Currency · 外幣</th>
+          <th>Rate (1 FCY = ? LCY) · 匯率</th>
+          <th>Local Currency · 本地幣</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="fx-tbody"></tbody>
+      </table>
+      ${!readonly ? `<button class="btn-add-row" onclick="addFxRow()">➕ Add currency · 新增幣別</button>` : ''}
+    </div>
+
+    <!-- Expense Lines -->
+    <div class="card">
+      <div class="card-title">🧾 Expense Lines · 費用明細</div>
+      <div class="table-wrap">
+        <table class="lines-table">
+          <thead><tr>
+            <th>#</th>
+            <th>Type · 類型</th>
+            <th>Date · 日期</th>
+            <th>Description · 說明</th>
+            <th>Payment · 付款</th>
+            <th>Currency · 幣別</th>
+            <th>Amount · 金額</th>
+            <th>LCY Amount · 本幣金額</th>
+            ${!readonly ? '<th></th>' : ''}
+          </tr></thead>
+          <tbody id="lines-tbody"></tbody>
+          <tfoot>
+            <tr class="lines-total-row">
+              <td colspan="${readonly?7:8}" style="text-align:right;font-size:12px;color:var(--text-secondary)">Total · 合計</td>
+              <td id="lines-total" class="td-mono" style="font-size:15px;text-align:right">0</td>
+              ${!readonly ? '<td></td>' : ''}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      ${!readonly ? `<button class="btn-add-row" style="margin-top:8px" onclick="addExpenseLine()">➕ Add line · 新增明細</button>` : ''}
+    </div>
+
+    ${existing?.Status === 'Rejected' ? `
+    <div class="comment-box" style="margin-bottom:16px">
+      <div class="comment-label">❌ Rejection Comment · 退回說明</div>
+      <div class="comment-text">${existing.Comment || '—'}</div>
+    </div>` : ''}
+
+    <div class="action-bar">
+      ${!readonly ? `
+        <button class="btn btn-primary" onclick="submitClaim(false)">📤 Submit · 提交</button>
+        <button class="btn btn-secondary" onclick="submitClaim(true)">💾 Save Draft · 儲存草稿</button>
+      ` : ''}
+      ${isResubmit ? `
+        <button class="btn btn-primary" onclick="submitClaim(false)">🔄 Resubmit · 重新提交</button>
+      ` : ''}
+      <button class="btn btn-ghost" onclick="navigateTo('my-claims')">← Back · 返回</button>
+    </div>
+  `;
+  renderFxRates(readonly);
+  renderExpenseLines(readonly);
+  updateTotal();
+}
+
+function renderFxRates(readonly) {
+  const tbody = document.getElementById('fx-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = fxRates.map((row, i) => `
+    <tr id="fx-row-${row.id}">
+      <td><input type="text" value="${row.currency}" placeholder="HKD" ${readonly?'readonly':''} onchange="fxRates[${i}].currency=this.value;renderExpenseLineCurrencies()" /></td>
+      <td><input type="number" value="${row.rate}" placeholder="3.84" step="0.0001" ${readonly?'readonly':''} onchange="fxRates[${i}].rate=this.value;recalcAll()" /></td>
+      <td><input type="text" value="${currentUser.LCY||'TWD'}" readonly /></td>
+      <td>${!readonly ? `<button class="btn-remove" onclick="removeFxRow(${row.id})">×</button>` : ''}</td>
+    </tr>
+  `).join('');
+}
+
+function addFxRow() {
+  fxRates.push({ currency: '', rate: '', id: Date.now() });
+  renderFxRates(false);
+}
+
+function removeFxRow(id) {
+  fxRates = fxRates.filter(r => r.id !== id);
+  renderFxRates(false);
+  recalcAll();
+}
+
+function renderExpenseLines(readonly) {
+  const tbody = document.getElementById('lines-tbody');
+  if (!tbody) return;
+  const currencies = fxRates.map(r => r.currency).filter(Boolean);
+  tbody.innerHTML = expenseLines.map((line, i) => `
+    <tr id="line-row-${line.id}">
+      <td style="color:var(--text-muted);text-align:center">${String(i+1).padStart(2,'0')}</td>
+      <td>
+        <select ${readonly?'disabled':''} onchange="expenseLines[${i}].expenseType=this.value">
+          <option value="">— Select —</option>
+          ${['Flight','Hotel','Meal','Taxi','Bus(Train)','Entertainment','Other'].map(t => `<option value="${t}" ${line.expenseType===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </td>
+      <td><input type="date" value="${line.expenseDate}" ${readonly?'readonly':''} onchange="expenseLines[${i}].expenseDate=this.value" style="width:130px" /></td>
+      <td><input type="text" value="${line.description}" placeholder="e.g. TPE-HKG" ${readonly?'readonly':''} onchange="expenseLines[${i}].description=this.value" style="min-width:120px" /></td>
+      <td>
+        <select ${readonly?'disabled':''} onchange="expenseLines[${i}].payment=this.value">
+          ${['Cash','Credit Card'].map(p => `<option value="${p}" ${line.payment===p?'selected':''}>${p}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <select id="line-currency-${line.id}" ${readonly?'disabled':''} onchange="expenseLines[${i}].currency=this.value;recalcLine(${i})" style="width:80px">
+          <option value="">—</option>
+          ${currencies.map(c => `<option value="${c}" ${line.currency===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </td>
+      <td><input type="number" value="${line.txAmount}" placeholder="0" step="0.01" ${readonly?'readonly':''} onchange="expenseLines[${i}].txAmount=this.value;recalcLine(${i})" style="width:90px;text-align:right" /></td>
+      <td><input type="number" id="lcy-${line.id}" value="${line.lcyAmount}" readonly style="width:100px;text-align:right;background:var(--surface2)" /></td>
+      ${!readonly ? `<td><button class="btn-remove" onclick="removeExpenseLine(${line.id})">×</button></td>` : ''}
+    </tr>
+  `).join('');
+}
+
+function renderExpenseLineCurrencies() {
+  const currencies = fxRates.map(r => r.currency).filter(Boolean);
+  expenseLines.forEach((line, i) => {
+    const sel = document.getElementById(`line-currency-${line.id}`);
+    if (!sel) return;
+    const cur = line.currency;
+    sel.innerHTML = `<option value="">—</option>` + currencies.map(c => `<option value="${c}" ${c===cur?'selected':''}>${c}</option>`).join('');
+  });
+}
+
+function addExpenseLine() {
+  expenseLines.push(newLine());
+  renderExpenseLines(false);
+}
+
+function removeExpenseLine(id) {
+  if (expenseLines.length <= 1) return;
+  expenseLines = expenseLines.filter(l => l.id !== id);
+  renderExpenseLines(false);
+  updateTotal();
+}
+
+function recalcLine(i) {
+  const line = expenseLines[i];
+  const fxRow = fxRates.find(r => r.currency === line.currency);
+  const rate = fxRow ? parseFloat(fxRow.rate) || 1 : 1;
+  const tx = parseFloat(line.txAmount) || 0;
+  const lcy = Math.round(tx * rate * 100) / 100;
+  line.lcyAmount = lcy;
+  const lcyInput = document.getElementById(`lcy-${line.id}`);
+  if (lcyInput) lcyInput.value = lcy;
+  updateTotal();
+}
+
+function recalcAll() {
+  expenseLines.forEach((_, i) => recalcLine(i));
+}
+
+function updateTotal() {
+  const total = expenseLines.reduce((s, l) => s + (parseFloat(l.lcyAmount) || 0), 0);
+  const el = document.getElementById('lines-total');
+  if (el) el.textContent = `${currentUser.LCY||'TWD'} ${total.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  return total;
+}
+
+// ═══════════════════════════════════════════════════
+// CLAIM ID GENERATION
+// ═══════════════════════════════════════════════════
+async function generateClaimId() {
+  const now = new Date();
+  const ym = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}`;
+  const prefix = `${currentUser.Company}-${ym}-`;
+  try {
+    const items = await getListItems(CONFIG.lists.header, `startswith(Title,'${prefix}')`, 'Title', 'Title desc');
+    if (items.length === 0) return `${prefix}001`;
+    const last = items[0].Title || '';
+    const seq = parseInt(last.split('-').pop()) || 0;
+    return `${prefix}${String(seq+1).padStart(3,'0')}`;
+  } catch(e) {
+    // Demo mode
+    return `${prefix}${String(Math.floor(Math.random()*900)+100)}`;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// SUBMIT CLAIM
+// ═══════════════════════════════════════════════════
+async function submitClaim(isDraft) {
+  const purpose = document.getElementById('f-purpose')?.value?.trim();
+  const claimDate = document.getElementById('f-claimdate')?.value;
+  if (!isDraft && !purpose) { showToast('Please enter a purpose · 請輸入申請事由', 'error'); return; }
+  if (!isDraft && expenseLines.every(l => !l.txAmount)) { showToast('Please add at least one expense line · 請新增至少一筆費用明細', 'error'); return; }
+
+  const u = currentUser;
+  const total = updateTotal();
+  const claimId = editingClaim ? (editingClaim.Title || editingClaim.ClaimID) : await generateClaimId();
+  const status = isDraft ? 'Draft' : 'Pending L1';
+
+  const header = {
+    Title: claimId,
+    EmployeeID: u.EmployeeID,
+    Applicant: u.Applicant,
+    Company: u.Company,
+    Dept: u.Dept,
+    LCY: u.LCY || 'TWD',
+    ClaimDate: claimDate || today(),
+    Purpose: purpose || '',
+    Period: document.getElementById('f-period')?.value || '',
+    Attachment: document.getElementById('f-attachment')?.value || '',
+    Total: total,
+    L1ApproverName: u.L1ApproverName,
+    L1ApproverID: u.L1ApproverID,
+    L2ApproverName: u.L2ApproverName || '',
+    L2ApproverID: u.L2ApproverID || '',
+    L3ApproverName: u.L3ApproverName || '',
+    L3ApproverID: u.L3ApproverID || '',
+    Status: status,
+    Comment: '',
+    SubmittedAt: isDraft ? null : new Date().toISOString()
+  };
+
+  try {
+    if (editingClaim && editingClaim.id) {
+      await updateListItem(CONFIG.lists.header, editingClaim.id, header);
+      // Update FX rates — delete old, create new
+      const oldFx = await getListItems(CONFIG.lists.fx, `Title eq '${claimId}'`);
+      for (const fx of oldFx) { await spRequest(`${CONFIG.siteUrl}/_api/web/lists/getbytitle('${CONFIG.lists.fx}')/items(${fx.id})`, 'DELETE'); }
+      const oldLines = await getListItems(CONFIG.lists.lines, `Title eq '${claimId}'`);
+      for (const l of oldLines) { await spRequest(`${CONFIG.siteUrl}/_api/web/lists/getbytitle('${CONFIG.lists.lines}')/items(${l.id})`, 'DELETE'); }
+    } else {
+      await createListItem(CONFIG.lists.header, header);
+    }
+    // Create FX rows
+    for (const fx of fxRates.filter(r => r.currency && r.rate)) {
+      await createListItem(CONFIG.lists.fx, { Title: claimId, TXCurrency: fx.currency, FXRate: parseFloat(fx.rate), LocalCurrency: u.LCY||'TWD' });
+    }
+    // Create line rows
+    for (let i = 0; i < expenseLines.length; i++) {
+      const l = expenseLines[i];
+      if (!l.txAmount) continue;
+      await createListItem(CONFIG.lists.lines, {
+        Title: claimId, Item: i+1, ExpenseType: l.expenseType, ExpenseDate: l.expenseDate,
+        Description: l.description, Payment: l.payment, Currency: l.currency,
+        TXAmount: parseFloat(l.txAmount)||0, LocalCurrency: u.LCY||'TWD', LCYAmount: parseFloat(l.lcyAmount)||0
+      });
+    }
+    showToast(isDraft ? `Draft saved · 草稿已儲存 (${claimId})` : `Claim submitted · 申請已提交 (${claimId})`, 'success');
+    editingClaim = null;
+    setTimeout(() => navigateTo('my-claims'), 1200);
+  } catch(e) {
+    // Demo mode — just show success
+    console.warn('SP write failed (demo):', e);
+    showToast(isDraft ? `[Demo] Draft saved · ${claimId}` : `[Demo] Submitted · ${claimId}`, 'success');
+    setTimeout(() => navigateTo('my-claims'), 1200);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// MY CLAIMS
+// ═══════════════════════════════════════════════════
+async function renderMyClaims() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  let claims = [];
+  try { claims = await getListItems(CONFIG.lists.header, `EmployeeID eq '${currentUser.EmployeeID}'`, '', 'Created desc'); }
+  catch(e) { claims = MOCK_HEADERS.filter(h => h.EmployeeID === currentUser.EmployeeID); }
+
+  main.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">My Claims · 我的申請</div>
+      <div class="page-subtitle">All your expense claims · 您的所有費用申請</div>
+    </div>
+    <div class="filter-bar">
+      <select id="filter-status" onchange="filterMyClaims()">
+        <option value="">All Status · 全部狀態</option>
+        <option>Draft</option><option>Pending L1</option><option>Pending L2</option>
+        <option>Pending L3</option><option>Approved</option><option>Rejected</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="navigateTo('new-claim')">➕ New Claim · 新申請</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap" id="my-claims-table">
+        ${renderClaimsTable(claims)}
+      </div>
+    </div>
+  `;
+  window._allMyClaims = claims;
+}
+
+function filterMyClaims() {
+  const status = document.getElementById('filter-status').value;
+  const filtered = status ? window._allMyClaims.filter(c => c.Status === status) : window._allMyClaims;
+  document.getElementById('my-claims-table').innerHTML = renderClaimsTable(filtered);
+}
+
+function renderClaimsTable(claims) {
+  if (!claims.length) return `<div class="empty-state"><div class="empty-state-icon">📭</div><h3>No claims found · 找不到申請</h3></div>`;
+  return `<table>
+    <thead><tr>
+      <th>Claim ID · 申請編號</th><th>Purpose · 事由</th><th>Period · 期間</th>
+      <th>Date · 日期</th><th>Total · 金額</th><th>Status · 狀態</th><th>Actions · 操作</th>
+    </tr></thead>
+    <tbody>
+      ${claims.map(c => `
+        <tr>
+          <td class="td-mono">${c.Title||c.ClaimID||'-'}</td>
+          <td>${c.Purpose||'-'}</td>
+          <td style="font-size:12px;color:var(--text-muted)">${c.Period||'-'}</td>
+          <td>${formatDate(c.ClaimDate||c.Created)}</td>
+          <td class="td-amount">${c.LCY||'TWD'} ${Number(c.Total||0).toLocaleString()}</td>
+          <td>${statusBadge(c.Status)}</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="navigateTo('view-claim', ${JSON.stringify(c).replace(/"/g,'&quot;')})">View · 查看</button>
+            ${c.Status==='Draft'||c.Status==='Rejected' ? `<button class="btn btn-secondary btn-sm" style="margin-left:4px" onclick="loadAndEditClaim('${c.Title||c.ClaimID}', ${JSON.stringify(c).replace(/"/g,'&quot;')})">Edit · 編輯</button>` : ''}
+          </td>
+        </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+async function loadAndEditClaim(claimId, header) {
+  showToast('Loading claim… · 載入中…');
+  try {
+    const fxItems = await getListItems(CONFIG.lists.fx, `Title eq '${claimId}'`);
+    const lineItems = await getListItems(CONFIG.lists.lines, `Title eq '${claimId}'`, '', 'Item asc');
+    header._fx = fxItems.map(f => ({ id: f.id, currency: f.TXCurrency, rate: String(f.FXRate) }));
+    header._lines = lineItems.map(l => ({ id: l.id||Date.now(), expenseType: l.ExpenseType, expenseDate: l.ExpenseDate?.split('T')[0]||'', description: l.Description||'', payment: l.Payment||'Cash', currency: l.Currency||'', txAmount: String(l.TXAmount||''), lcyAmount: String(l.LCYAmount||'') }));
+  } catch(e) {
+    header._fx = [{ id: 1, currency: currentUser.LCY||'TWD', rate: '1.00' }];
+    header._lines = [newLine()];
+  }
+  navigateTo('edit-claim', header);
+}
+
+// ═══════════════════════════════════════════════════
+// CLAIM DETAIL VIEW
+// ═══════════════════════════════════════════════════
+async function renderClaimDetail(claim) {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '<div class="loading"><div class="spinner"></div> Loading… · 載入中…</div>';
+  let lines = [], fxItems = [];
+  try {
+    lines = await getListItems(CONFIG.lists.lines, `Title eq '${claim.Title||claim.ClaimID}'`, '', 'Item asc');
+    fxItems = await getListItems(CONFIG.lists.fx, `Title eq '${claim.Title||claim.ClaimID}'`);
+  } catch(e) { /* demo */ }
+
+  main.innerHTML = `
+    <div class="page-header">
+      <div class="detail-header">
+        <button class="btn btn-ghost btn-sm" onclick="history.back()||navigateTo('my-claims')">← Back · 返回</button>
+        <div>
+          <div class="page-title">${claim.Title||claim.ClaimID||'Claim'}</div>
+          <div class="page-subtitle">${statusBadge(claim.Status)} &nbsp; ${claim.Purpose||''}</div>
+        </div>
+      </div>
+    </div>
+    ${claim.Comment ? `<div class="comment-box" style="margin-bottom:16px"><div class="comment-label">❌ Rejection Comment · 退回說明</div><div class="comment-text">${claim.Comment}</div></div>` : ''}
+    <div class="card">
+      <div class="card-title">📝 Claim Information · 申請資訊</div>
+      <div class="detail-grid">
+        <div class="detail-field"><div class="detail-label">Claim ID · 申請編號</div><div class="detail-value td-mono">${claim.Title||'-'}</div></div>
+        <div class="detail-field"><div class="detail-label">Applicant · 申請人</div><div class="detail-value">${claim.Applicant||'-'}</div></div>
+        <div class="detail-field"><div class="detail-label">Department · 部門</div><div class="detail-value">${claim.Dept||'-'}</div></div>
+        <div class="detail-field"><div class="detail-label">Claim Date · 申請日期</div><div class="detail-value">${formatDate(claim.ClaimDate)}</div></div>
+        <div class="detail-field"><div class="detail-label">Period · 期間</div><div class="detail-value">${claim.Period||'-'}</div></div>
+        <div class="detail-field"><div class="detail-label">Total · 合計</div><div class="detail-value" style="font-size:16px;font-weight:600;color:var(--sp-blue)">${claim.LCY||'TWD'} ${Number(claim.Total||0).toLocaleString()}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">👤 Approver Chain · 審核鏈</div>
+      <div class="form-grid">
+        <div class="detail-field"><div class="detail-label">L1 · 一級主管</div><div class="detail-value">${claim.L1ApproverName||'-'}</div></div>
+        <div class="detail-field"><div class="detail-label">L2 · 二級主管</div><div class="detail-value">${claim.L2ApproverName||'-'}</div></div>
+        <div class="detail-field"><div class="detail-label">L3 · 三級主管</div><div class="detail-value">${claim.L3ApproverName||'-'}</div></div>
+      </div>
+    </div>
+    ${fxItems.length > 0 ? `
+    <div class="card">
+      <div class="card-title">💱 Exchange Rates · 匯率</div>
+      <table><thead><tr><th>Currency · 幣別</th><th>Rate · 匯率</th><th>LCY · 本幣</th></tr></thead>
+      <tbody>${fxItems.map(f => `<tr><td>${f.TXCurrency}</td><td class="td-mono">${f.FXRate}</td><td>${f.LocalCurrency||claim.LCY}</td></tr>`).join('')}</tbody></table>
+    </div>` : ''}
+    ${lines.length > 0 ? `
+    <div class="card">
+      <div class="card-title">🧾 Expense Lines · 費用明細</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Type</th><th>Date</th><th>Description</th><th>Payment</th><th>Currency</th><th>Amount</th><th>LCY Amount</th></tr></thead>
+        <tbody>${lines.map(l => `
+          <tr>
+            <td class="td-mono">${String(l.Item||0).padStart(2,'0')}</td>
+            <td>${l.ExpenseType||'-'}</td>
+            <td>${formatDate(l.ExpenseDate)}</td>
+            <td>${l.Description||'-'}</td>
+            <td>${l.Payment||'-'}</td>
+            <td>${l.Currency||'-'}</td>
+            <td class="td-amount">${Number(l.TXAmount||0).toLocaleString()}</td>
+            <td class="td-amount">${claim.LCY||'TWD'} ${Number(l.LCYAmount||0).toLocaleString()}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>` : ''}
+    <div class="action-bar">
+      ${claim.Status==='Draft'||claim.Status==='Rejected' ? `<button class="btn btn-primary" onclick="loadAndEditClaim('${claim.Title||claim.ClaimID}', ${JSON.stringify(claim).replace(/"/g,'&quot;')})">✏️ Edit · 編輯</button>` : ''}
+      <button class="btn btn-ghost" onclick="navigateTo('my-claims')">← Back · 返回</button>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════
+// APPROVALS
+// ═══════════════════════════════════════════════════
+async function getPendingForMe() {
+  const id = currentUser.EmployeeID;
+  try {
+    const l1 = await getListItems(CONFIG.lists.header, `Status eq 'Pending L1' and L1ApproverID eq '${id}'`);
+    const l2 = await getListItems(CONFIG.lists.header, `Status eq 'Pending L2' and L2ApproverID eq '${id}'`);
+    const l3 = await getListItems(CONFIG.lists.header, `Status eq 'Pending L3' and L3ApproverID eq '${id}'`);
+    return [...l1, ...l2, ...l3];
+  } catch(e) {
+    return MOCK_HEADERS.filter(h =>
+      (h.Status==='Pending L1' && h.L1ApproverID===id) ||
+      (h.Status==='Pending L2' && h.L2ApproverID===id) ||
+      (h.Status==='Pending L3' && h.L3ApproverID===id)
+    );
+  }
+}
+
+async function renderApprovals() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  const pending = await getPendingForMe();
+
+  main.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Pending Approvals · 待審核</div>
+      <div class="page-subtitle">${pending.length} claim(s) awaiting your action · 筆申請等待您審核</div>
+    </div>
+    ${pending.length === 0 ? `
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">✅</div>
+          <h3>All clear! · 全部完成！</h3>
+          <p>No pending approvals · 目前沒有待審核申請</p>
+        </div>
+      </div>` :
+      pending.map(c => `
+        <div class="approval-card">
+          <div class="approval-card-header">
+            <div>
+              <div class="approval-card-id">${c.Title||c.ClaimID}</div>
+              <div class="approval-card-name">${c.Applicant}</div>
+              <div class="approval-card-purpose">${c.Purpose||''}</div>
+            </div>
+            <div style="text-align:right">
+              ${statusBadge(c.Status)}
+              <div class="approval-card-amount" style="margin-top:6px">${c.LCY||'TWD'} ${Number(c.Total||0).toLocaleString()}</div>
+            </div>
+          </div>
+          <div class="approval-card-meta">
+            <span>📅 ${formatDate(c.ClaimDate||c.Created)}</span>
+            <span>🏢 ${c.Dept||''}</span>
+            ${c.Period ? `<span>📆 ${c.Period}</span>` : ''}
+          </div>
+          <div class="approval-card-actions">
+            <button class="btn btn-success btn-sm" onclick="approveClaimAction('${c.Title||c.ClaimID}', ${c.id}, ${JSON.stringify(c).replace(/"/g,'&quot;')})">✅ Approve · 核准</button>
+            <button class="btn btn-danger btn-sm" onclick="openRejectModal('${c.Title||c.ClaimID}', ${c.id})">❌ Reject · 退回</button>
+            <button class="btn btn-ghost btn-sm" onclick="navigateTo('view-claim', ${JSON.stringify(c).replace(/"/g,'&quot;')})">View · 查看</button>
+          </div>
+        </div>
+      `).join('')}
+  `;
+}
+
+async function approveClaimAction(claimId, spId, claim) {
+  const u = currentUser;
+  const total = parseFloat(claim.Total) || 0;
+  let newStatus = 'Approved';
+  let approvedBy = u.Applicant;
+
+  // Threshold logic
+  if (claim.Status === 'Pending L1') {
+    const l1Limit = parseFloat(claim._l1Limit || currentUser.L1Limit) || 0;
+    // Use COA limits if available
+    if (l1Limit === 0 || total > l1Limit) { newStatus = 'Pending L2'; approvedBy = ''; }
+    else { newStatus = 'Approved'; }
+  } else if (claim.Status === 'Pending L2') {
+    const l2Limit = parseFloat(currentUser.L2Limit) || 0;
+    if (total > l2Limit) { newStatus = 'Pending L3'; approvedBy = ''; }
+    else { newStatus = 'Approved'; }
+  } else if (claim.Status === 'Pending L3') {
+    newStatus = 'Approved';
+  }
+
+  const update = { Status: newStatus };
+  if (newStatus === 'Approved') update.ApprovedBy = approvedBy;
+
+  try {
+    if (spId) await updateListItem(CONFIG.lists.header, spId, update);
+  } catch(e) { console.warn('Demo mode'); }
+
+  showToast(newStatus === 'Approved' ? `✅ Claim approved · 已核准 (${claimId})` : `↗️ Escalated to next level · 已轉升 (${claimId})`, 'success');
+  updateApprovalBadge();
+  setTimeout(() => renderApprovals(), 800);
+}
+
+function openRejectModal(claimId, spId) {
+  rejectTargetId = claimId;
+  rejectTargetSpId = spId;
+  document.getElementById('reject-comment').value = '';
+  document.getElementById('reject-modal').classList.add('open');
+}
+
+function closeRejectModal() {
+  document.getElementById('reject-modal').classList.remove('open');
+  rejectTargetId = null;
+  rejectTargetSpId = null;
+}
+
+async function confirmReject() {
+  const comment = document.getElementById('reject-comment').value.trim();
+  if (!comment) { showToast('Please enter a rejection reason · 請輸入退回原因', 'error'); return; }
+  try {
+    if (rejectTargetSpId) await updateListItem(CONFIG.lists.header, rejectTargetSpId, { Status: 'Rejected', Comment: comment });
+  } catch(e) { console.warn('Demo mode'); }
+  closeRejectModal();
+  showToast(`❌ Claim rejected · 已退回 (${rejectTargetId})`, 'error');
+  updateApprovalBadge();
+  setTimeout(() => renderApprovals(), 800);
+}
+
+// ═══════════════════════════════════════════════════
+// ADMIN OVERVIEW
+// ═══════════════════════════════════════════════════
+async function renderAdmin() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  let all = [];
+  try { all = await getListItems(CONFIG.lists.header, '', '', 'Created desc'); }
+  catch(e) { all = MOCK_HEADERS; }
+
+  const byStatus = {};
+  all.forEach(c => { byStatus[c.Status] = (byStatus[c.Status]||0) + 1; });
+  const totalAmt = all.filter(c => c.Status==='Approved').reduce((s,c) => s + (parseFloat(c.Total)||0), 0);
+
+  main.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Admin Overview · 管理總覽</div>
+      <div class="page-subtitle">All claims across all employees · 所有員工的費用申請</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card blue"><div class="stat-label">Total Claims · 總申請</div><div class="stat-value">${all.length}</div></div>
+      <div class="stat-card green"><div class="stat-label">Approved · 已核准</div><div class="stat-value">${byStatus['Approved']||0}</div><div class="stat-sub">TWD ${totalAmt.toLocaleString()}</div></div>
+      <div class="stat-card orange"><div class="stat-label">Pending · 待審核</div><div class="stat-value">${(byStatus['Pending L1']||0)+(byStatus['Pending L2']||0)+(byStatus['Pending L3']||0)}</div></div>
+      <div class="stat-card purple"><div class="stat-label">Rejected · 已退回</div><div class="stat-value">${byStatus['Rejected']||0}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 All Claims · 所有申請</div>
+      <div class="filter-bar">
+        <select id="admin-filter-status" onchange="filterAdminClaims()">
+          <option value="">All Status · 全部狀態</option>
+          <option>Draft</option><option>Pending L1</option><option>Pending L2</option>
+          <option>Pending L3</option><option>Approved</option><option>Rejected</option>
+        </select>
+        <input type="text" id="admin-filter-name" placeholder="Search applicant · 搜尋申請人" oninput="filterAdminClaims()" style="width:180px" />
+      </div>
+      <div class="table-wrap" id="admin-table">
+        ${renderAdminTable(all)}
+      </div>
+    </div>
+  `;
+  window._allAdminClaims = all;
+}
+
+function filterAdminClaims() {
+  const status = document.getElementById('admin-filter-status').value;
+  const name = document.getElementById('admin-filter-name').value.toLowerCase();
+  let filtered = window._allAdminClaims;
+  if (status) filtered = filtered.filter(c => c.Status === status);
+  if (name) filtered = filtered.filter(c => (c.Applicant||'').toLowerCase().includes(name));
+  document.getElementById('admin-table').innerHTML = renderAdminTable(filtered);
+}
+
+function renderAdminTable(claims) {
+  if (!claims.length) return `<div class="empty-state"><div class="empty-state-icon">📭</div><h3>No claims · 無資料</h3></div>`;
+  return `<table>
+    <thead><tr>
+      <th>Claim ID</th><th>Applicant · 申請人</th><th>Dept · 部門</th>
+      <th>Purpose · 事由</th><th>Date · 日期</th><th>Total · 金額</th><th>Status · 狀態</th><th></th>
+    </tr></thead>
+    <tbody>
+      ${claims.map(c => `
+        <tr>
+          <td class="td-mono">${c.Title||c.ClaimID||'-'}</td>
+          <td>${c.Applicant||'-'}</td>
+          <td style="font-size:12px">${c.Dept||'-'}</td>
+          <td>${c.Purpose||'-'}</td>
+          <td>${formatDate(c.ClaimDate||c.Created)}</td>
+          <td class="td-amount">${c.LCY||'TWD'} ${Number(c.Total||0).toLocaleString()}</td>
+          <td>${statusBadge(c.Status)}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="navigateTo('view-claim', ${JSON.stringify(c).replace(/"/g,'&quot;')})">View · 查看</button></td>
+        </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function statusBadge(status) {
+  const map = {
+    'Draft': 'badge-draft',
+    'Pending L1': 'badge-pending1',
+    'Pending L2': 'badge-pending2',
+    'Pending L3': 'badge-pending3',
+    'Approved': 'badge-approved',
+    'Rejected': 'badge-rejected'
+  };
+  const zh = { 'Draft':'草稿', 'Pending L1':'待L1審核', 'Pending L2':'待L2審核', 'Pending L3':'待L3審核', 'Approved':'已核准', 'Rejected':'已退回' };
+  return `<span class="badge ${map[status]||'badge-draft'}">${status||'—'} <span style="font-size:9px;opacity:.7">${zh[status]||''}</span></span>`;
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleDateString('en-CA'); } catch(e) { return d; }
+}
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = 'toast', 3000);
+}
+
+document.getElementById('login-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+
+// ═══════════════════════════════════════════════════
+// MOCK DATA (Demo mode when SharePoint not connected)
+// ═══════════════════════════════════════════════════
+const MOCK_COA = [
+  { id: 1, EmployeeID: 'TW000046', WindowsAD: 'chuang', Applicant: 'Carol Huang', Email: 'chuang@company.com', Company: '205', Dept: 'Marketing', LCY: 'TWD', L1ApproverID: 'TW000022', L1ApproverName: 'Joanna Fong', L1Limit: 0, L2ApproverID: 'ASIA000002', L2ApproverName: 'Richard Taylor', L2Limit: 15000, L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', L3Limit: 100000 },
+  { id: 2, EmployeeID: 'TW000022', WindowsAD: 'jfong', Applicant: 'Joanna Fong', Email: 'jfong@company.com', Company: '205', Dept: 'Finance', LCY: 'TWD', L1ApproverID: 'ASIA000002', L1ApproverName: 'Richard Taylor', L1Limit: 30000, L2ApproverID: 'ASIA000001', L2ApproverName: 'Taiki Yasuko', L2Limit: 100000, L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', L3Limit: 500000 },
+  { id: 3, EmployeeID: 'ASIA000002', WindowsAD: 'rtaylor', Applicant: 'Richard Taylor', Email: 'rtaylor@company.com', Company: '205', Dept: 'Management', LCY: 'TWD', L1ApproverID: 'ASIA000001', L1ApproverName: 'Taiki Yasuko', L1Limit: 100000, L2ApproverID: 'ASIA000001', L2ApproverName: 'Taiki Yasuko', L2Limit: 500000, L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', L3Limit: 999999 },
+  { id: 4, EmployeeID: 'ASIA000001', WindowsAD: 'tyasuko', Applicant: 'Taiki Yasuko', Email: 'tyasuko@company.com', Company: '205', Dept: 'Management', LCY: 'TWD', L1ApproverID: 'ASIA000001', L1ApproverName: 'Taiki Yasuko', L1Limit: 999999, L2ApproverID: 'ASIA000001', L2ApproverName: 'Taiki Yasuko', L2Limit: 999999, L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', L3Limit: 999999 },
+  { id: 5, EmployeeID: 'TW000050', WindowsAD: 'admin', Applicant: 'Admin User', Email: 'admin@company.com', Company: '205', Dept: 'Finance', LCY: 'TWD', L1ApproverID: 'ASIA000001', L1ApproverName: 'Taiki Yasuko', L1Limit: 999999, L2ApproverID: 'ASIA000001', L2ApproverName: 'Taiki Yasuko', L2Limit: 999999, L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', L3Limit: 999999 },
+];
+
+const MOCK_HEADERS = [
+  { id: 101, Title: '205-202508-001', EmployeeID: 'TW000046', Applicant: 'Carol Huang', Company: '205', Dept: 'Marketing', LCY: 'TWD', ClaimDate: '2025-08-05', Period: '2025/8/1~8/4', Purpose: 'Business trip to Hong Kong', Total: 12450, L1ApproverID: 'TW000022', L1ApproverName: 'Joanna Fong', L2ApproverID: 'ASIA000002', L2ApproverName: 'Richard Taylor', L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', Status: 'Pending L1', Comment: '' },
+  { id: 102, Title: '205-202507-003', EmployeeID: 'TW000046', Applicant: 'Carol Huang', Company: '205', Dept: 'Marketing', LCY: 'TWD', ClaimDate: '2025-07-20', Period: '2025/7/15~7/18', Purpose: 'Singapore conference', Total: 38200, L1ApproverID: 'TW000022', L1ApproverName: 'Joanna Fong', L2ApproverID: 'ASIA000002', L2ApproverName: 'Richard Taylor', L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', Status: 'Approved', Comment: '' },
+  { id: 103, Title: '205-202507-001', EmployeeID: 'TW000046', Applicant: 'Carol Huang', Company: '205', Dept: 'Marketing', LCY: 'TWD', ClaimDate: '2025-07-05', Period: '', Purpose: 'Client entertainment', Total: 5800, L1ApproverID: 'TW000022', L1ApproverName: 'Joanna Fong', L2ApproverID: 'ASIA000002', L2ApproverName: 'Richard Taylor', L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', Status: 'Rejected', Comment: 'Please attach original receipts for all items above TWD 1,000.' },
+  { id: 104, Title: '205-202508-002', EmployeeID: 'TW000022', Applicant: 'Joanna Fong', Company: '205', Dept: 'Finance', LCY: 'TWD', ClaimDate: '2025-08-06', Period: '2025/8/3~8/5', Purpose: 'KL office visit', Total: 9800, L1ApproverID: 'ASIA000002', L1ApproverName: 'Richard Taylor', L2ApproverID: 'ASIA000001', L2ApproverName: 'Taiki Yasuko', L3ApproverID: 'ASIA000001', L3ApproverName: 'Taiki Yasuko', Status: 'Pending L1', Comment: '' },
+];
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+checkSavedLogin();
+</script>
+</body>
+</html>
